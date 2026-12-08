@@ -772,7 +772,29 @@ footer{padding-bottom:calc(2rem + 4.5rem)}
   .ledger .view .slot:nth-child(10){grid-area:1/10}.ledger ol li:nth-child(10){grid-area:2/10}
   .ledger .view .slot:nth-child(11){grid-area:1/11}.ledger ol li:nth-child(11){grid-area:2/11}
   .ledger .view .slot:nth-child(12){grid-area:1/12}.ledger ol li:nth-child(12){grid-area:2/12}
-}</style><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Indian, Pakistani and Bangladeshi Weddings: Planning with Cultural Care", "description": "Learn how culturally thoughtful planning supports mehndi, sangeet, nikah, walima, Anand Karaj and multicultural weddings across South Florida.", "url": "https://anvaya-events.vercel.app/blog/south-asian-wedding-planning-traditions-florida", "mainEntityOfPage": "https://anvaya-events.vercel.app/blog/south-asian-wedding-planning-traditions-florida", "author": {"@type": "Organization", "name": "Anvaya", "url": "https://anvaya-events.vercel.app"}, "publisher": {"@type": "Organization", "name": "Anvaya", "url": "https://anvaya-events.vercel.app"}}</script></head><body class=""><nav class="nav" aria-label="Main"><div class="wrap">
+}
+
+/* ---- wedding films (Weddings page) ---- */
+.filmsec{padding-top:0} /* continues the white section above it */
+.films{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,2vw,28px)}
+.films figure{margin:0;min-width:0}
+.film{position:relative;aspect-ratio:2/3;overflow:hidden;background:var(--ivory-2)}
+.film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.film button{position:absolute;right:.9rem;bottom:.9rem;width:44px;height:44px;display:grid;place-items:center;padding:0;border:1px solid rgba(255,254,251,.7);border-radius:50%;background:rgba(38,43,40,.45);color:#fffefb;cursor:pointer;transition:background .3s}
+.film button:hover{background:var(--sage)}
+.film button:focus-visible{outline:2px solid #fffefb;outline-offset:2px}
+.film svg{width:18px;height:18px;fill:currentColor;stroke:currentColor;stroke-width:1.6}
+.film .pa,.film .on .pl{display:none}
+.film .on .pa{display:block}
+.films figcaption{display:grid;gap:.35rem;padding-top:1.1rem;text-align:center}
+.films figcaption h3{font-family:var(--display);font-weight:400;font-size:1.35rem;line-height:1.25;color:var(--ink)}
+.films figcaption p{color:var(--ink-2);font-size:.95rem}
+@media (max-width:700px){ /* phones: swipeable, like the vendor cards */
+  .films{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:min(320px,78%);gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;margin-inline:calc(-1*var(--gl)) calc(-1*var(--gr));padding:0 var(--gr) .4rem var(--gl);scroll-padding-inline:var(--gl)}
+  .films::-webkit-scrollbar{display:none}
+  .films figure{scroll-snap-align:start}
+}
+</style><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Indian, Pakistani and Bangladeshi Weddings: Planning with Cultural Care", "description": "Learn how culturally thoughtful planning supports mehndi, sangeet, nikah, walima, Anand Karaj and multicultural weddings across South Florida.", "url": "https://anvaya-events.vercel.app/blog/south-asian-wedding-planning-traditions-florida", "mainEntityOfPage": "https://anvaya-events.vercel.app/blog/south-asian-wedding-planning-traditions-florida", "author": {"@type": "Organization", "name": "Anvaya", "url": "https://anvaya-events.vercel.app"}, "publisher": {"@type": "Organization", "name": "Anvaya", "url": "https://anvaya-events.vercel.app"}}</script></head><body class=""><nav class="nav" aria-label="Main"><div class="wrap">
 <a class="brand" href="index.html" aria-label="Anvaya home"><img src="img/logo-dark.webp" alt="Anvaya" onerror="this.closest('.brand').classList.add('nologo')"><span class="wordmark">Anvaya</span></a>
 <button class="menu-btn" aria-label="Open menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <ul><li><a href="index.html">Home</a></li><li><a href="about.html">About</a></li><li><a href="weddings.html">Weddings</a></li><li><a href="milestones.html">Milestones</a></li><li><a href="traditions.html">Traditions</a></li><li><a href="corporate.html">Corporate</a></li><li><a href="contact.html">Contact</a></li></ul></div></nav><main><section><div class="wrap article reveal">
@@ -984,6 +1006,22 @@ footer{padding-bottom:calc(2rem + 4.5rem)}
   document.querySelectorAll('.mosaic .slot, .trio .slot').forEach(function(el){ setTimeout(function(){ el.classList.add('in'); }, 150); });
   setTimeout(function(){ targets.forEach(function(el){ el.classList.add('in'); }); }, 4000);
 
+  // wedding films: silent loops that play only while on screen; a pause by the visitor is respected, and reduced motion waits for a press
+  document.querySelectorAll('.film video').forEach(function(v){
+    var b = document.createElement('button'), held = reduce, seen = false, name = v.closest('figure').querySelector('h3').textContent;
+    b.type = 'button';
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="pl" d="M8 5.5v13l10.5-6.5z"/><path class="pa" d="M8 6v12M16 6v12"/></svg>';
+    function play(){ v.muted = true; var p = v.play(); if (p) p.catch(function(){}); }
+    function sync(){ b.classList.toggle('on', !v.paused); b.setAttribute('aria-label', (v.paused ? 'Play' : 'Pause') + ' film: ' + name); }
+    b.addEventListener('click', function(){ held = !v.paused; if (held) v.pause(); else play(); });
+    v.addEventListener('play', sync); v.addEventListener('pause', sync);
+    v.removeAttribute('controls'); v.parentNode.appendChild(b); sync();
+    if ('IntersectionObserver' in window) new IntersectionObserver(function(es){
+      seen = es[es.length-1].isIntersecting;
+      if (!seen) v.pause(); else if (!held) play();
+    }, {threshold:.35}).observe(v);
+  });
+
   // vendor ledger
   document.querySelectorAll('.ledger').forEach(function(lg){
     var items = lg.querySelectorAll('li'), views = lg.querySelectorAll('.view .slot'), cap = lg.querySelector('.view .cap');
@@ -1002,7 +1040,7 @@ footer{padding-bottom:calc(2rem + 4.5rem)}
       deck.classList.add('swap'); deck.innerHTML = '';
       h.rows.forEach(function(r,i){
         var c = document.createElement('article'); c.className='pcard'; c.style.setProperty('--o', (i*14)+'px');
-        var im = imgs[i % imgs.length] || null;
+        var im = (imgs[k] || [])[i] || null;
         c.innerHTML = '<div class="when"><span class="big">'+r.when+'</span><span class="unit">'+r.unit+'</span><span class="idx">'+(i+1)+' of '+h.rows.length+'</span></div>'+
           '<div class="what"><h3>'+r.title+'</h3><p>'+r.text+'</p><ul>'+r.items.map(function(x,j){ return '<li style="--k:'+j+'">'+x+'</li>'; }).join('')+'</ul></div>'+
           (im ? '<div class="pic"><figure class="slot"><img src="'+im[0]+'" alt="'+im[1]+'" loading="lazy"><figcaption>'+im[1]+'</figcaption></figure></div>' : '');

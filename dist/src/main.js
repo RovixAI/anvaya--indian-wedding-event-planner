@@ -149,6 +149,22 @@
   document.querySelectorAll('.mosaic .slot, .trio .slot').forEach(function(el){ setTimeout(function(){ el.classList.add('in'); }, 150); });
   setTimeout(function(){ targets.forEach(function(el){ el.classList.add('in'); }); }, 4000);
 
+  // wedding films: silent loops that play only while on screen; a pause by the visitor is respected, and reduced motion waits for a press
+  document.querySelectorAll('.film video').forEach(function(v){
+    var b = document.createElement('button'), held = reduce, seen = false, name = v.closest('figure').querySelector('h3').textContent;
+    b.type = 'button';
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="pl" d="M8 5.5v13l10.5-6.5z"/><path class="pa" d="M8 6v12M16 6v12"/></svg>';
+    function play(){ v.muted = true; var p = v.play(); if (p) p.catch(function(){}); }
+    function sync(){ b.classList.toggle('on', !v.paused); b.setAttribute('aria-label', (v.paused ? 'Play' : 'Pause') + ' film: ' + name); }
+    b.addEventListener('click', function(){ held = !v.paused; if (held) v.pause(); else play(); });
+    v.addEventListener('play', sync); v.addEventListener('pause', sync);
+    v.removeAttribute('controls'); v.parentNode.appendChild(b); sync();
+    if ('IntersectionObserver' in window) new IntersectionObserver(function(es){
+      seen = es[es.length-1].isIntersecting;
+      if (!seen) v.pause(); else if (!held) play();
+    }, {threshold:.35}).observe(v);
+  });
+
   // vendor ledger
   document.querySelectorAll('.ledger').forEach(function(lg){
     var items = lg.querySelectorAll('li'), views = lg.querySelectorAll('.view .slot'), cap = lg.querySelector('.view .cap');
@@ -167,7 +183,7 @@
       deck.classList.add('swap'); deck.innerHTML = '';
       h.rows.forEach(function(r,i){
         var c = document.createElement('article'); c.className='pcard'; c.style.setProperty('--o', (i*14)+'px');
-        var im = imgs[i % imgs.length] || null;
+        var im = (imgs[k] || [])[i] || null;
         c.innerHTML = '<div class="when"><span class="big">'+r.when+'</span><span class="unit">'+r.unit+'</span><span class="idx">'+(i+1)+' of '+h.rows.length+'</span></div>'+
           '<div class="what"><h3>'+r.title+'</h3><p>'+r.text+'</p><ul>'+r.items.map(function(x,j){ return '<li style="--k:'+j+'">'+x+'</li>'; }).join('')+'</ul></div>'+
           (im ? '<div class="pic"><figure class="slot"><img src="'+im[0]+'" alt="'+im[1]+'" loading="lazy"><figcaption>'+im[1]+'</figcaption></figure></div>' : '');
