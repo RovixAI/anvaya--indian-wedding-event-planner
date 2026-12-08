@@ -144,13 +144,19 @@ def ledger(items):
     views = "".join(f'<figure class="slot{" on" if k==0 else ""}"><img src="{IMG}/{pic[0]}" alt="{pic[1]}" loading="lazy"><figcaption>{pic[1]}</figcaption></figure>' for k,(t,x,pic) in enumerate(items))
     return f'<div class="ledger reveal"><ol>{li}</ol><div class="view">{views}<span class="cap"></span></div></div>'
 
+def films(items):
+    """items: (name in dist/video, title, text, what the film shows). Silent loops; main.js swaps the browser controls for one play/pause button"""
+    return '<div class="films stagger">' + "".join(f'<figure><div class="film"><video src="video/{v}.mp4" poster="video/{v}.jpg" width="720" height="1080" muted loop playsinline controls preload="none" aria-label="{a}"></video></div><figcaption><h3>{t}</h3><p>{x}</p></figcaption></figure>' for v,t,x,a in items) + '</div>'
+
 def pace_id(label):  # "Nine Months" -> "nine-months": the anchor each preview links to
     return label.lower().replace(" ", "-")
 
 def planner(data, imgs, band="white"):
+    """imgs: for each pace, one (img, brief) per row"""
+    assert [len(p) for p in imgs] == [len(d["rows"]) for d in data], "each calendar row needs its own photo"
     tabs = "".join(f'<button type="button" role="tab" id="{pace_id(d["label"])}" aria-selected="{"true" if k==0 else "false"}">{d["label"]}</button>' for k,d in enumerate(data))
     return f'''<section class="{band}"><div class="wrap">
-<div class="planner" data-plan='{json.dumps(data).replace("'", "&#39;")}' data-imgs='{json.dumps([[f"{IMG}/{a}",b] for a,b in imgs]).replace("'", "&#39;")}'>
+<div class="planner" data-plan='{json.dumps(data).replace("'", "&#39;")}' data-imgs='{json.dumps([[[f"{IMG}/{a}",b] for a,b in pace] for pace in imgs]).replace("'", "&#39;")}'>
 <div class="horizons" role="tablist">{tabs}</div>
 <p class="plan-note"></p>
 <div class="deck"></div>
@@ -168,8 +174,8 @@ def plan_link(sid, data, kicker, h, lede, band="ivory"):
 </div></div></section>'''
 
 # image shorthands
-W = [("weddings/mandap.jpg","South Indian mandap at Biscayne Bay"),("weddings/baraat.jpg","Baraat arriving under royal palms"),("weddings/sangeet.jpg","Sangeet night, marigold stage")]
-M = [("milestones/anniversary.jpg","Fiftieth anniversary dinner, Palm Beach"),("milestones/first-birthday.jpg","First birthday with grandparents"),("milestones/baby-shower.jpg","Baby shower brunch on the terrace")]
+W = [("weddings/mandap.jpg","South Indian mandap with garlands and fresh florals"),("weddings/baraat.jpg","Groom and family in the baraat"),("weddings/sangeet.jpg","Floral stage with hanging lanterns")]
+M = [("milestones/anniversary.jpg","Celebration dinner table with a rose centerpiece"),("milestones/first-birthday.jpg","First birthday with grandparents"),("milestones/baby-shower.jpg","Baby shower brunch on the terrace")]
 C = [("corporate/gala.jpg","Awards gala, Miami ballroom"),("corporate/launch.jpg","Product launch, Wynwood"),("corporate/dinner.jpg","Leadership dinner, Brickell")]
 def mosaic_set(trio, on):
     return f'<div class="set{" on" if on else ""}">{"".join(slot(s,b,lazy=not on) for s,b in trio)}</div>'
@@ -188,11 +194,11 @@ home = f'''<header class="hero" data-carousel><div class="wrap">
 <div class="cap"><p class="kicker">Milestones · Traditions · Corporate</p><h2 class="h-display">Meaningful Moments. Beautifully Brought Together.</h2><div class="rule left"></div><p class="lede">From meaningful traditions and milestone celebrations to company gatherings, we handle the details so you can enjoy the occasion.</p><div class="actions"><a class="btn fill" href="traditions.html">Explore Traditions {ARROW}</a><a class="btn" href="#services">View All Services</a></div></div>
 <div class="dots" role="tablist" aria-label="Celebrations"><button role="tab" aria-selected="true">Anvaya</button><button role="tab" aria-selected="false">Weddings</button><button role="tab" aria-selected="false">Milestones, Traditions &amp; Corporate</button></div>
 </div>
-<div class="mosaic">{mosaic_set([W[0],M[0],C[0]],True)}{mosaic_set(W,False)}{mosaic_set([M[0],C[0],M[1]],False)}</div>
+<div class="mosaic">{mosaic_set([W[0],M[0],C[0]],True)}{mosaic_set([("weddings/ceremony.jpg","Bride and groom with family under the mandap"),("weddings/mandap-seating.jpg","Mandap seating for the couple and their families"),W[1]],False)}{mosaic_set([("traditions/deities.jpg","Garlanded deities in front of a flower wall"),M[1],C[0]],False)}</div>
 </div></header>
 
 <section><div class="wrap"><div class="letter reveal">
-<div class="photo">{slot("about/kitchen.jpg","Garlands on the kitchen floor, wedding morning")}<span class="plate">Est. Miami</span></div>
+<div class="photo">{slot("about/ceremony-hall.jpg","Ceremony hall ready for guests, with a flower-lined aisle leading to the mandap")}<span class="plate">Est. Miami</span></div>
 <div>
 <p class="kicker">About Anvaya</p><h2 class="h-serif" style="margin:.6rem 0 1.4rem"><span style="display:inline-block">Experienced Planning.</span> <span style="display:inline-block">Thoughtful Celebrations.</span></h2>
 <div class="text">
@@ -206,21 +212,21 @@ home = f'''<header class="hero" data-carousel><div class="wrap">
 <div class="head reveal"><p class="kicker">What We Plan</p><h2 class="h-display">Celebrations We Plan</h2><div class="rule"></div></div>
 
 <div class="row reveal">
-<div class="art">{"".join(slot(s,b) for s,b in W)}</div>
+<div class="art">{slot("weddings/ceremony.jpg","Bride and groom with family under the mandap")}{"".join(slot(s,b) for s,b in W[1:])}</div>
 <div class="copy"><span class="script">weddings</span><h2 class="h-serif"><span style="display:inline-block">Every Tradition Honored.</span> <span style="display:inline-block">Every Wedding Thoughtfully Planned.</span></h2><p class="lede">From Indian and Pakistani weddings to Bangladeshi, Sikh, South Indian, Christian and interfaith celebrations, we understand how rituals, families and multiple events fit together. One team plans every part of the weekend.</p>
 <ul><li>Venue selection and wedding-weekend logistics</li><li>Curated vendor options across styles and budgets</li><li>Cultural ceremonies and coordinated timelines</li><li>On-site management from welcome to farewell</li></ul>
 <a class="textlink" href="weddings.html">Our Wedding Planning</a></div>
 </div>
 
 <div class="row flip reveal">
-<div class="art">{"".join(slot(s,b) for s,b in M)}</div>
+<div class="art">{slot("milestones/rose-table.jpg","Celebration tables with tall red rose centerpieces")}{slot("milestones/balloon-drapes.jpg","Balloon arch with colorful drapes")}{slot(*M[2])}</div>
 <div class="copy"><span class="script">milestones</span><h2 class="h-serif">Your Milestones. Beautifully Celebrated.</h2><p class="lede">Milestone birthdays, anniversaries, baby showers and achievements deserve thoughtful celebrations. We bring the setting, vendors and details together so you can enjoy the people who matter most.</p>
 <ul><li>Venues suited to your guest list</li><li>Personalized décor, dining and entertainment</li><li>Invitations, RSVPs and guest experience</li><li>Seamless celebration-day coordination</li></ul>
 <a class="textlink" href="milestones.html">Our Milestone Planning</a></div>
 </div>
 
 <div class="row reveal">
-<div class="art">{slot("weddings/ceremony.jpg","A priest-led ritual by the sacred fire")}{slot("milestones/vow-renewal.jpg","Garlands exchanged, family gathered")}{slot("about/evening.jpg","Lanterns lit for an evening at home")}</div>
+<div class="art">{slot("traditions/deities.jpg","Garlanded deities in front of a flower wall")}{slot("traditions/home-entrance.jpg","Brass lamps and flowers at an entrance")}{slot("traditions/dhoti-stage.jpg","Dhoti ceremony stage with a green wall, garlands and a gold sofa")}</div>
 <div class="copy"><span class="script">traditions</span><h2 class="h-serif">Meaningful Traditions. Thoughtfully Planned.</h2><p class="lede">From dhoti and half-saree ceremonies to naming celebrations and housewarmings, we plan the rituals, décor, hospitality and flow with care for what each occasion means to your family.</p>
 <ul><li>Ceremony timing and family customs</li><li>Décor, catering and seating</li><li>Priest/officiant and vendor coordination</li><li>Thoughtful hosting and on-site management</li></ul>
 <a class="textlink" href="traditions.html">Explore Traditional Celebrations</a></div>
@@ -257,7 +263,7 @@ home = f'''<header class="hero" data-carousel><div class="wrap">
 <section><div class="wrap">
 <div class="head reveal"><p class="kicker">Celebrations &amp; Inspiration</p><h2 class="h-display">Celebrations That Inspire</h2><div class="rule"></div></div>
 <div class="gallery">
-{slot("gallery/1.jpg","Wedding Ceremony","tall")}{slot("gallery/2.jpg","Elegant Tablescapes","wide")}{slot("gallery/3.jpg","Sangeet Celebration")}{slot("gallery/4.jpg","Mehndi Details","tall")}{slot("gallery/5.jpg","Inspired Dining")}{slot("gallery/6.jpg","Waterfront Weddings","wide")}
+{slot("gallery/1.jpg","Rose-covered wedding mandap with blue lighting","tall")}{slot("gallery/2.jpg","Elegant Tablescapes","wide")}{slot("gallery/3.jpg","Sangeet stage with mirror balls")}{slot("gallery/garden-lounge.jpg","Colorful garden lounge with a floral arch and a decorated rickshaw","tall")}{slot("gallery/5.jpg","Inspired Dining")}{slot("gallery/6.jpg","Draped canopy with flowers beside the water","wide")}
 </div></div></section>
 
 ''' + mapsection("Rooted in South Florida. Planning Beyond.",
@@ -279,14 +285,14 @@ home = f'''<header class="hero" data-carousel><div class="wrap">
 about = banner("Our Story","Eight Years of Experience. Hundreds of Celebrations.",
  ["Anvaya brings together eight years of event experience developed through JRN Events, including hundreds of weddings and celebrations across different cultures and traditions.",
   "We understand what makes each celebration meaningful, from honoring family traditions to coordinating every detail. With trusted vendor relationships, thoughtful planning, and a commitment to quality and value, we take care of everything so you can enjoy the moments that matter most."],
- [("about/kitchen.jpg","Wedding morning, garlands on the kitchen floor"),("studio/team.jpg","The Anvaya team"),("about/evening.jpg","Last guests leaving, lanterns still lit")]) + f'''
+ [("weddings/entrance-arch.jpg","Carved entrance arch over a garden path"),("studio/team.jpg","The Anvaya team"),("weddings/reception-hall.jpg","Reception hall with rose centerpieces")]) + f'''
 <section><div class="wrap">
 <div class="head reveal"><p class="kicker">The Story of Anvaya</p><h2 class="h-display">The Experience and People Behind Anvaya</h2><div class="rule"></div></div>
 {story([
- ("about/kitchen.jpg","Wedding morning at home"),
- ("about/evening.jpg","Hosts missing their own celebration"),
- ("studio/design-board.jpg","Our table in the studio"),
- ("studio/team.jpg","The team today"),
+ ("weddings/ceremony.jpg","Bride and groom with family under the mandap"),
+ ("weddings/venue-hall.jpg","Ceremony hall with a flower-lined aisle"),
+ ("studio/design-board.jpg","Choosing swatches and stationery together"),
+ ("gallery/6.jpg","Draped canopy with flowers beside the water"),
 ],[
  ("one","Every Celebration Begins with Your Story","No two celebrations should feel the same. We begin by understanding your people, customs, priorities and the experiences you want to share."),
  ("two","Experience That Makes a Difference","Anvaya draws on eight years of team experience developed through JRN Events and work across hundreds of weddings and events—bringing hands-on knowledge of vendors, production and family celebrations."),
@@ -298,8 +304,8 @@ about = banner("Our Story","Eight Years of Experience. Hundreds of Celebrations.
 <section class="ivory"><div class="wrap">
 <div class="head reveal"><p class="kicker">What Drives Us</p><h2 class="h-display">Our Mission and Vision</h2><div class="rule"></div></div>
 <div class="mv">
-<div class="panel">{slot("milestones/vow-renewal.jpg","Garlands exchanged at fifty years")}<div class="card"><p class="kicker">Mission</p><h3>Make Every Moment Matter</h3><p>To create deeply personal celebrations through cultural understanding, meaningful design, thoughtful vendor choices and seamless coordination—so hosts and guests can truly enjoy being together.</p></div></div>
-<div class="panel">{slot("weddings/ceremony.jpg","Pheras under the mandap")}<div class="card"><p class="kicker">Vision</p><h3>Become a Trusted Celebration Partner</h3><p>To be known across Florida for celebrations that connect people, honor traditions and bring creativity together with clarity, care and dependable execution.</p></div></div>
+<div class="panel">{slot("milestones/vow-renewal.jpg","Floral arch with a Better Together sign")}<div class="card"><p class="kicker">Mission</p><h3>Make Every Moment Matter</h3><p>To create deeply personal celebrations through cultural understanding, meaningful design, thoughtful vendor choices and seamless coordination—so hosts and guests can truly enjoy being together.</p></div></div>
+<div class="panel">{slot("weddings/rose-mandap.jpg","Rose-covered mandap with hanging brass bells")}<div class="card"><p class="kicker">Vision</p><h3>Become a Trusted Celebration Partner</h3><p>To be known across Florida for celebrations that connect people, honor traditions and bring creativity together with clarity, care and dependable execution.</p></div></div>
 </div></div></section>
 
 <section><div class="wrap">
@@ -359,9 +365,9 @@ WED_FAQ = [  # rendered on the page and in the FAQPage schema
  ("Can you coordinate a wedding across multiple venues and days?","Yes. We can connect event schedules, vendor arrivals, ceremony timing, guest transportation and venue transitions across a multi-day wedding weekend. The result is one coordinated plan rather than separate events competing for attention."),
 ]
 WED_CTA = cta("Begin Here","Your Wedding Should Feel Like Your Family","Tell us about the traditions you treasure, the celebrations you imagine and the people coming together. We’ll help connect every moment.", "Plan Your Wedding Weekend")  # also closes every blog post
-weddings = banner("Weddings","Your wedding, celebrated the way your family remembers it","At Anvaya, we plan Indian, South Asian and multicultural weddings across South Florida, thoughtfully honoring each family’s traditions and celebrations.", W) + f'''
+weddings = banner("Weddings","Your wedding, celebrated the way your family remembers it","At Anvaya, we plan Indian, South Asian and multicultural weddings across South Florida, thoughtfully honoring each family’s traditions and celebrations.", [W[0],("weddings/ceremony.jpg","Bride and groom with family under the mandap"),W[1]]) + f'''
 <section><div class="wrap"><div class="letter reveal">
-<div class="photo">{slot("weddings/ceremony.jpg","Pheras, ghee on the fire")}<span class="plate">Weddings</span></div>
+<div class="photo">{slot("weddings/mandap-seating.jpg","Mandap seating for the couple and their families")}<span class="plate">Weddings</span></div>
 <div>
 <p class="kicker">What We Plan</p><h2 class="h-serif" style="margin:.6rem 0 1.4rem">Every Tradition Honored. Every Detail Considered.</h2>
 <div class="text">
@@ -371,28 +377,37 @@ weddings = banner("Weddings","Your wedding, celebrated the way your family remem
 <p><a class="textlink" href="traditions.html">Explore Traditional Ceremonies</a></p>
 </div></div></div></div></section>
 
+<section class="filmsec"><div class="wrap">
+<div class="head reveal"><p class="kicker">Weddings in Motion</p><h2 class="h-display">Step Inside the Celebration</h2><div class="rule"></div><p class="lede">Walk the aisle, stand before the mandap and see the reception, all ready for the first guests to arrive.</p></div>
+{films([
+ ("aisle","The Aisle","A flower-lined walk to the ceremony.","Walking down a white aisle lined with red flowers toward the mandap"),
+ ("mandap","The Mandap","Roses, carved panels and hanging brass bells.","Moving past a rose-covered mandap with hanging brass bells"),
+ ("reception","The Reception","Tall rose centerpieces and a draped stage.","Looking across reception tables with tall red roses to a burgundy stage"),
+])}
+</div></section>
+
 <section class="ivory" id="process"><div class="wrap">
 <div class="head reveal"><p class="kicker">How We Plan Your Wedding</p><h2 class="h-display">How We Plan Your Wedding, Step by Step</h2><div class="rule"></div><p class="lede">Understand the family. Find the setting. Choose the right team. Design the events. Connect the logistics. Celebrate with confidence.</p></div>
 {timeline([
  ("Understand Your Family &amp; Vision","We learn the wedding events, religious and family traditions, guest expectations, planning priorities and budget. Your story becomes the planning brief.",["Event list","Budget priorities","Guest estimate"],("studio/listening.jpg","Over coffee, listening")),
- ("Find &amp; Secure Your Venues","We compare venues with more than aesthetics in mind: ceremony space, baraat possibilities, catering policies, guest rooms, weather backup and event transitions.",["Ceremony venue","Reception venue","Hotel rooms"],("studio/walkthrough.jpg","Walking the ballroom")),
+ ("Find &amp; Secure Your Venues","We compare venues with more than aesthetics in mind: ceremony space, baraat possibilities, catering policies, guest rooms, weather backup and event transitions.",["Ceremony venue","Reception venue","Hotel rooms"],("weddings/venue-hall.jpg","Ceremony hall with a flower-lined aisle")),
  ("Build Your Vendor Team","From caterers and decorators to photographers, DJs and officiants, we present suitable options, coordinate comparisons and help you assemble your preferred team.",["Catering","Décor &amp; florals","Photo &amp; film","Entertainment","Beauty","Officiants"],("studio/tasting.jpg","Tasting with the family")),
- ("Design Each Celebration","We bring together décor, menus, ceremony needs, event styling and guest touchpoints—giving each function its own identity while keeping the wedding cohesive.",["Design concept","Tasting","Stationery","Ceremony schedule"],("studio/design-board.jpg","The design board")),
+ ("Design Each Celebration","We bring together décor, menus, ceremony needs, event styling and guest touchpoints—giving each function its own identity while keeping the wedding cohesive.",["Design concept","Tasting","Stationery","Ceremony schedule"],("weddings/place-setting.jpg","Gold charger plate with a burgundy napkin")),
  ("Connect the Logistics","We build working timelines for events, vendors, transport, guest flow, rehearsals and contingency plans so no important detail stands alone.",["Event schedules","Seating","Transport","Weather plan"],("studio/timeline.jpg","The timeline, printed")),
- ("Manage the Wedding Weekend","Our on-site team coordinates setup, vendors, ceremony transitions and event cues while you celebrate with the people who matter.",["On-site team","Vendor coordination","Final send-off"],("weddings/ceremony.jpg","The ceremony, held")),
+ ("Manage the Wedding Weekend","Our on-site team coordinates setup, vendors, ceremony transitions and event cues while you celebrate with the people who matter.",["On-site team","Vendor coordination","Final send-off"],("weddings/ceremony-ready.jpg","Mandap lit and guest chairs in place before the ceremony")),
 ], "Whether you are planning well in advance or working with a shorter timeline, we adapt the pace to your celebration.")}
 </div></section>
 
 <section><div class="wrap">
 <div class="head reveal"><p class="kicker">Your Wedding Vendor Team</p><h2 class="h-display">The Right Vendors for Every Part of Your Wedding</h2><div class="rule"></div><p class="lede">Explore a range of vendor styles and services. We help compare options, match them to your priorities and coordinate the professionals you choose.</p></div>
 ''' + ledger([
- ("Venues","Hotels, resorts, ballrooms and outdoor settings assessed for ceremonies, guest capacity, catering, room blocks and multi-event logistics.",("studio/walkthrough.jpg","Walking a Palm Beach ballroom")),
+ ("Venues","Hotels, resorts, ballrooms and outdoor settings assessed for ceremonies, guest capacity, catering, room blocks and multi-event logistics.",("weddings/reception-hall.jpg","Reception hall with rose centerpieces")),
  ("Catering","Indian, Pakistani, South Asian and fusion menus, tastings, vegetarian and religious dietary needs, live stations and late-night food.",("gallery/5.jpg","Live dosa and chaat counter")),
- ("Décor &amp; Florals","Mandaps, stages, aisle design, centerpieces, draping, lighting and floral concepts shaped around every celebration.",("gallery/1.jpg","North Indian mandap, roses and orchids")),
+ ("Décor &amp; Florals","Mandaps, stages, aisle design, centerpieces, draping, lighting and floral concepts shaped around every celebration.",("gallery/1.jpg","Rose-covered mandap with blue lighting")),
  ("Photography &amp; Film","Photography and cinematography teams suited to your style, schedule and culturally significant wedding moments.",("gallery/4.jpg","Photographer framing mehndi")),
- ("Music &amp; Entertainment","DJs, dhol, live musicians, singers, hosts and sangeet entertainment matched to each event’s energy.",("gallery/3.jpg","DJ and dhol at the sangeet")),
- ("Hair, Makeup &amp; Outfits","Bridal beauty, family styling, outfit changes and getting-ready schedules across multiple events.",("weddings/ceremony.jpg","Bride, mid-ceremony")),
- ("Officiants &amp; Ceremony","Pandits, granthis, imams, ministers and other officiants, with ceremony timing guided by your faith and family preferences.",("weddings/mandap.jpg","Priest at the mandap")),
+ ("Music &amp; Entertainment","DJs, dhol, live musicians, singers, hosts and sangeet entertainment matched to each event’s energy.",("gallery/3.jpg","Stage with mirror balls")),
+ ("Hair, Makeup &amp; Outfits","Bridal beauty, family styling, outfit changes and getting-ready schedules across multiple events.",("weddings/ceremony.jpg","Bride and groom in their wedding outfits")),
+ ("Officiants &amp; Ceremony","Pandits, granthis, imams, ministers and other officiants, with ceremony timing guided by your faith and family preferences.",("weddings/rose-mandap.jpg","Rose-covered mandap, set for the ceremony")),
  ("Transportation &amp; Baraat","Guest shuttles, vehicle logistics, arrival coordination and practical planning for baraat processions where permitted.",("weddings/baraat.jpg","Baraat arriving")),
  ("Invitations &amp; Guest Experience","Save-the-dates, invitation suites, wedding websites, RSVPs, welcome gifts and information for visiting guests.",("studio/design-board.jpg","Invitation suite on the board")),
 ]) + '''
@@ -417,14 +432,14 @@ weddings = banner("Weddings","Your wedding, celebrated the way your family remem
 
 # ------------------------------------------------------------------ MILESTONES
 MS_CTA = cta("Begin Here","Let’s Celebrate What Matters Most","Tell us who you’re celebrating and what makes the occasion special. We’ll help shape the experience around them.", "Plan a Milestone")
-milestones = banner("Milestone celebrations · Miami &amp; Florida","Life’s milestones, celebrated with meaning and care","At Anvaya, we plan birthdays, anniversaries and milestone celebrations across Florida, creating thoughtful experiences centered around the people who matter most.", M) + f'''
+milestones = banner("Milestone celebrations · Miami &amp; Florida","Life’s milestones, celebrated with meaning and care","At Anvaya, we plan birthdays, anniversaries and milestone celebrations across Florida, creating thoughtful experiences centered around the people who matter most.", [M[0],("milestones/birthday-stage.jpg","First birthday stage with balloons and colorful drapes"),M[2]]) + f'''
 <section><div class="wrap">
 <div class="head reveal"><p class="kicker">Occasions</p><h2 class="h-display">Life’s Milestones, Beautifully Celebrated</h2><div class="rule"></div><p class="lede">Some milestones deserve an intimate dinner. Others bring everyone together. We plan each around the people being celebrated, with thoughtful details and dependable coordination.</p></div>
 <div class="occasions stagger">
-<div tabindex="0"><div class="bg"><img src="img/milestones/first-birthday.jpg" alt="" loading="lazy"></div><p class="kicker">01</p><h3>Milestone Birthdays</h3><p>Celebrate 40, 50, 60, 70 or any meaningful birthday with a setting, food and entertainment that reflect the guest of honor.</p></div>
-<div tabindex="0"><div class="bg"><img src="img/milestones/anniversary.jpg" alt="" loading="lazy"></div><p class="kicker">02</p><h3>Silver &amp; Golden Anniversaries</h3><p>Mark 25, 40 or 50 years with a personal gathering, meaningful speeches and shared memories.</p></div>
+<div tabindex="0"><div class="bg"><img src="img/milestones/mirror-balls.jpg" alt="" loading="lazy"></div><p class="kicker">01</p><h3>Milestone Birthdays</h3><p>Celebrate 40, 50, 60, 70 or any meaningful birthday with a setting, food and entertainment that reflect the guest of honor.</p></div>
+<div tabindex="0"><div class="bg"><img src="img/milestones/vow-renewal.jpg" alt="" loading="lazy"></div><p class="kicker">02</p><h3>Silver &amp; Golden Anniversaries</h3><p>Mark 25, 40 or 50 years with a personal gathering, meaningful speeches and shared memories.</p></div>
 <div tabindex="0"><div class="bg"><img src="img/milestones/baby-shower.jpg" alt="" loading="lazy"></div><p class="kicker">03</p><h3>Baby Showers</h3><p>Welcome a new chapter with a beautiful, comfortable celebration for family and friends.</p></div>
-<div tabindex="0"><div class="bg"><img src="img/gallery/3.jpg" alt="" loading="lazy"></div><p class="kicker">04</p><h3>Sweet Sixteens &amp; Quinceañeras</h3><p>Create a celebration that reflects their personality, from entrances and décor to music, dining and special family moments.</p></div>
+<div tabindex="0"><div class="bg"><img src="img/traditions/floral-stage.jpg" alt="" loading="lazy"></div><p class="kicker">04</p><h3>Sweet Sixteens &amp; Quinceañeras</h3><p>Create a celebration that reflects their personality, from entrances and décor to music, dining and special family moments.</p></div>
 <div tabindex="0"><div class="bg"><img src="img/gallery/2.jpg" alt="" loading="lazy"></div><p class="kicker">05</p><h3>Graduation Celebrations</h3><p>Honor achievements with a gathering that makes the graduate feel seen and celebrated.</p></div>
 <div tabindex="0"><div class="bg"><img src="img/corporate/dinner.jpg" alt="" loading="lazy"></div><p class="kicker">06</p><h3>Retirement &amp; Personal Achievements</h3><p>Bring together colleagues, friends and family to recognize a meaningful life chapter.</p></div>
 </div>
@@ -435,64 +450,64 @@ milestones = banner("Milestone celebrations · Miami &amp; Florida","Life’s mi
 <div class="head reveal"><p class="kicker">How We Plan a Milestone</p><h2 class="h-display">How We Plan Your Milestone Celebration</h2><div class="rule"></div><p class="lede">From the first idea to the last guest, we connect the creative and practical details.</p></div>
 {timeline([
  ("Discover the Occasion","We understand who you are celebrating, your guest list, priorities, budget and the feeling you want to create.",["Occasion","Guest count","Budget"],("studio/listening.jpg","Listening first")),
- ("Choose the Setting","We source suitable spaces and compare their atmosphere, convenience and practical fit for your gathering.",["Venue options","Date"],("milestones/baby-shower.jpg","A garden terrace, held")),
- ("Select the Right Vendors","Catering, décor, photography, entertainment and specialty suppliers—chosen to suit the occasion and your preferences.",["Catering","Florals","Photography","Music","Cake"],("milestones/first-birthday.jpg","Cake, florals, grandparents")),
- ("Design the Experience","We shape invitations, room styling, menus and entertainment around the guest of honor and the celebration.",["Invitations","RSVPs","Design","Menu"],("studio/design-board.jpg","Design board")),
- ("Finalize the Details","Guest counts, vendor times, special moments and final schedules are aligned before the celebration begins.",["Guest count","Program","Vendor times"],("studio/timeline.jpg","Run-of-show in hand")),
- ("Celebrate with Confidence","We coordinate the setup and flow of the event so you can enjoy every moment with your guests.",["Setup","On-site coordination"],("milestones/vow-renewal.jpg","Fifty years, garlands exchanged")),
+ ("Choose the Setting","We source suitable spaces and compare their atmosphere, convenience and practical fit for your gathering.",["Venue options","Date"],("weddings/reception-hall.jpg","White hall set with rose centerpieces")),
+ ("Select the Right Vendors","Catering, décor, photography, entertainment and specialty suppliers—chosen to suit the occasion and your preferences.",["Catering","Florals","Photography","Music","Cake"],("milestones/balloon-drapes.jpg","Balloon arch with colorful drapes")),
+ ("Design the Experience","We shape invitations, room styling, menus and entertainment around the guest of honor and the celebration.",["Invitations","RSVPs","Design","Menu"],("milestones/balloon-cart.jpg","Balloons and a decorative cart at a birthday party")),
+ ("Finalize the Details","Guest counts, vendor times, special moments and final schedules are aligned before the celebration begins.",["Guest count","Program","Vendor times"],("milestones/party-tables.jpg","Colorful party tables ready for guests")),
+ ("Celebrate with Confidence","We coordinate the setup and flow of the event so you can enjoy every moment with your guests.",["Setup","On-site coordination"],("milestones/vow-renewal.jpg","Floral arch with a Better Together sign")),
 ], "Whether it’s a small gathering or a major milestone, we plan around your occasion—not a fixed formula.")}
 </div></section>
 
 <section><div class="wrap">
 <div class="head reveal"><p class="kicker">What We Coordinate</p><h2 class="h-display">Everything Your Celebration Needs</h2><div class="rule"></div><p class="lede">From the setting to the final toast, we help bring the right people and details together.</p></div>
 ''' + ledger([
- ("Venue","Private dining spaces, gardens, hotels, homes and ballrooms selected for guest comfort and occasion.",("milestones/baby-shower.jpg","A garden terrace")),
+ ("Venue","Private dining spaces, gardens, hotels, homes and ballrooms selected for guest comfort and occasion.",("milestones/white-hall.jpg","White hall with a rose centerpiece and set tables")),
  ("Food &amp; Drink","Caterers, custom menus, cakes, dessert displays and dietary options that feel right for your guests.",("milestones/first-birthday.jpg","Cake and florals")),
- ("Décor &amp; Florals","Backdrops, table styling, floral design, lighting and personalized details.",("milestones/anniversary.jpg","Candlelit anniversary table")),
+ ("Décor &amp; Florals","Backdrops, table styling, floral design, lighting and personalized details.",("milestones/centerpiece.jpg","Gold candle stand with red roses")),
  ("Photography","Photography, videography and photo experiences that preserve the memories.",("gallery/4.jpg","Photographer at work")),
- ("Entertainment &amp; Program","Music, hosts, speeches, activities and timing for the event’s special moments.",("gallery/3.jpg","DJ and dance floor")),
- ("Guest Experience","Invitations, seating, welcome details, accessibility and the flow of meaningful speeches and family moments.",("studio/design-board.jpg","Invitations and welcome details")),
+ ("Entertainment &amp; Program","Music, hosts, speeches, activities and timing for the event’s special moments.",("gallery/3.jpg","Stage with mirror balls")),
+ ("Guest Experience","Invitations, seating, welcome details, accessibility and the flow of meaningful speeches and family moments.",("weddings/place-setting.jpg","A place set for each guest")),
 ]) + '''
 </div></section>
 ''' + plan_link("milestones", MS_PLAN, "Your Planning Calendar", "Planning Around Your Celebration Date", "Explore how your celebration can come together based on the time available.", "ivory") + '''
 ''' + MS_CTA
 
 # ------------------------------------------------------------------ TRADITIONS (new in V4; mirrors the Milestones page)
-T = [("about/kitchen.jpg","Marigold garlands strung at home before the ceremony"),("weddings/ceremony.jpg","A priest-led ritual by the sacred fire"),("milestones/first-birthday.jpg","Grandparents at a family celebration")]
+T = [("traditions/marigold-stage.jpg","Marigold garlands behind a white and gold bench"),("traditions/dhoti-stage.jpg","Dhoti ceremony stage with a green wall, garlands and a gold sofa"),("traditions/deities.jpg","Garlanded deities in front of a flower wall")]
 TR_CTA = cta("Begin Here","Let\u2019s Honor Your Tradition, Your Way.","Tell us the ceremony, the date and the customs important to your family. We\u2019ll help bring the right people and details together.", "Plan a Traditional Celebration", "Contact Anvaya")
 traditions = banner("Traditional ceremonies \u00b7 Miami &amp; Florida","Traditions Worth Honoring. Moments Worth Sharing.","From dhoti and half-saree ceremonies to naming celebrations and housewarmings, we plan the rituals, d\u00e9cor, hospitality and flow with care for what each occasion means to your family.", T) + f'''
 <section><div class="wrap">
 <div class="head reveal"><p class="kicker">Our Traditions</p><h2 class="h-display">Every Tradition Has a Meaning. Every Detail Deserves Care.</h2><div class="rule"></div><p class="lede">Your family\u2019s customs deserve more than a beautiful backdrop. We coordinate the ceremony, timing, hospitality and vendors so generations can share the occasion together.</p></div>
 <div class="occasions stagger">
-<div tabindex="0"><div class="bg"><img src="img/weddings/ceremony.jpg" alt="" loading="lazy"></div><p class="kicker">01</p><h3>Dhoti Ceremony</h3><p>A meaningful coming-of-age celebration with thoughtful staging, family seating, ritual arrangements and hospitality.</p></div>
-<div tabindex="0"><div class="bg"><img src="img/gallery/4.jpg" alt="" loading="lazy"></div><p class="kicker">02</p><h3>Half-Saree Ceremony</h3><p>Mark an important cultural milestone with elegant d\u00e9cor, ceremony flow, outfits and guest coordination.</p></div>
-<div tabindex="0"><div class="bg"><img src="img/milestones/first-birthday.jpg" alt="" loading="lazy"></div><p class="kicker">03</p><h3>Naming &amp; Cradle Ceremonies</h3><p>From naamkaran to cradle celebrations, we coordinate the family traditions and a welcoming gathering around them.</p></div>
-<div tabindex="0"><div class="bg"><img src="img/about/kitchen.jpg" alt="" loading="lazy"></div><p class="kicker">04</p><h3>Housewarming &amp; Griha Pravesh</h3><p>Ceremony timing, priest coordination, seating and catering planned carefully for celebrations at home.</p></div>
-<div tabindex="0"><div class="bg"><img src="img/gallery/5.jpg" alt="" loading="lazy"></div><p class="kicker">05</p><h3>Annaprashan &amp; <span style="white-space:nowrap">First-Rice</span> Ceremonies</h3><p>A warm, family-centered occasion with ceremonial details, d\u00e9cor and meal arrangements brought together.</p></div>
-<div tabindex="0"><div class="bg"><img src="img/weddings/mandap.jpg" alt="" loading="lazy"></div><p class="kicker">06</p><h3>Pujas, Blessings &amp; Family Rituals</h3><p>We listen to your family and officiant, then build a practical event plan around your specific observance.</p></div>
+<div tabindex="0"><div class="bg"><img src="img/traditions/dhoti-decor.jpg" alt="" loading="lazy"></div><p class="kicker">01</p><h3>Dhoti Ceremony</h3><p>A meaningful coming-of-age celebration with thoughtful staging, family seating, ritual arrangements and hospitality.</p></div>
+<div tabindex="0"><div class="bg"><img src="img/traditions/marigold-wide.jpg" alt="" loading="lazy"></div><p class="kicker">02</p><h3>Half-Saree Ceremony</h3><p>Mark an important cultural milestone with elegant d\u00e9cor, ceremony flow, outfits and guest coordination.</p></div>
+<div tabindex="0"><div class="bg"><img src="img/weddings/sangeet.jpg" alt="" loading="lazy"></div><p class="kicker">03</p><h3>Naming &amp; Cradle Ceremonies</h3><p>From naamkaran to cradle celebrations, we coordinate the family traditions and a welcoming gathering around them.</p></div>
+<div tabindex="0"><div class="bg"><img src="img/traditions/home-entrance.jpg" alt="" loading="lazy"></div><p class="kicker">04</p><h3>Housewarming &amp; Griha Pravesh</h3><p>Ceremony timing, priest coordination, seating and catering planned carefully for celebrations at home.</p></div>
+<div tabindex="0"><div class="bg"><img src="img/traditions/fruit-offerings.jpg" alt="" loading="lazy"></div><p class="kicker">05</p><h3>Annaprashan &amp; <span style="white-space:nowrap">First-Rice</span> Ceremonies</h3><p>A warm, family-centered occasion with ceremonial details, d\u00e9cor and meal arrangements brought together.</p></div>
+<div tabindex="0"><div class="bg"><img src="img/traditions/ganesh.jpg" alt="" loading="lazy"></div><p class="kicker">06</p><h3>Pujas, Blessings &amp; Family Rituals</h3><p>We listen to your family and officiant, then build a practical event plan around your specific observance.</p></div>
 </div></div></section>
 
 <section class="ivory" id="process"><div class="wrap">
 <div class="head reveal"><p class="kicker">How We Plan</p><h2 class="h-display">Planning Around Your Family’s Traditions</h2><div class="rule"></div><p class="lede">Each family follows its own customs. We begin by understanding yours, then coordinate the people and details that make the celebration feel right.</p></div>
 {timeline([
  ("Understand the Tradition","We learn the occasion, family customs, officiant needs, guest count and budget.",["Customs","Guests","Budget"],("studio/listening.jpg","Listening to the family")),
- ("Choose the Setting","We assess the home or venue for ceremony space, seating, catering and comfortable guest flow.",["Venue","Layout","Timing"],("about/evening.jpg","An evening gathering at home")),
+ ("Choose the Setting","We assess the home or venue for ceremony space, seating, catering and comfortable guest flow.",["Venue","Layout","Timing"],("about/evening.jpg","A garden setting with a floral arch")),
  ("Curate Your Partners","We offer suitable choices for décor, catering, photography and other event needs, including vendors you already prefer.",["Vendor options","Proposals","Coordination"],("studio/tasting.jpg","Tasting the menu")),
- ("Plan the Ceremony &amp; Design","We coordinate with the family and officiant on ritual order, supplies, décor, outfits and hospitality.",["Ritual sequence","Décor","Food"],("studio/design-board.jpg","Ceremony and décor details")),
- ("Confirm the Day","We finalize vendors, delivery times, family responsibilities, guest movement and the event schedule.",["Timeline","Vendor calls","Guest flow"],("studio/timeline.jpg","The run-of-show")),
- ("Coordinate While You Celebrate","Our team manages the setup, transitions and vendors, giving the family more time to be present.",["On-site team","Celebration"],("milestones/vow-renewal.jpg","Garlands, family gathered")),
+ ("Plan the Ceremony &amp; Design","We coordinate with the family and officiant on ritual order, supplies, décor, outfits and hospitality.",["Ritual sequence","Décor","Food"],("traditions/ritual-supplies.jpg","Brass lamps, flowers and offerings arranged for a ritual")),
+ ("Confirm the Day","We finalize vendors, delivery times, family responsibilities, guest movement and the event schedule.",["Timeline","Vendor calls","Guest flow"],("traditions/elephant.jpg","Golden elephant with a garland, welcoming guests at the entrance")),
+ ("Coordinate While You Celebrate","Our team manages the setup, transitions and vendors, giving the family more time to be present.",["On-site team","Celebration"],("weddings/ceremony.jpg","A family celebrating together")),
 ], "Every family’s customs are different. We plan around yours.")}
 </div></section>
 
 <section><div class="wrap">
 <div class="head reveal"><p class="kicker">What We Coordinate</p><h2 class="h-display">Everything Needed for Your Traditional Celebration</h2><div class="rule"></div><p class="lede">We bring together the vendors and practical requirements your family needs, with choice and thoughtful coordination.</p></div>
 ''' + ledger([
- ("Venue &amp; Layout","Homes, clubhouses and event spaces with practical arrangements for ceremony and guests.",("about/evening.jpg","An evening gathering at home")),
+ ("Venue &amp; Layout","Homes, clubhouses and event spaces with practical arrangements for ceremony and guests.",("traditions/family-seating.jpg","Ceremony seating laid out for the family")),
  ("Catering &amp; Hospitality","Vegetarian, regional and family-preferred menus, serving arrangements and guest comfort.",("gallery/5.jpg","A vegetarian live counter")),
- ("D\u00e9cor &amp; Florals","Ceremony backdrops, stages, seating, floral accents and personalized welcome details.",("gallery/1.jpg","Florals and a ceremony stage")),
+ ("D\u00e9cor &amp; Florals","Ceremony backdrops, stages, seating, floral accents and personalized welcome details.",("traditions/bangle-wall.jpg","Ceremony backdrop with bangles, flowers, parrots and bells")),
  ("Photography &amp; Film","Artists who can follow key ceremonial moments without interrupting them.",("gallery/4.jpg","Photographer at a ceremony")),
- ("Priest / Officiant Coordination","Confirmed ritual order, timing, supplies and family participation with the officiant you choose.",("weddings/mandap.jpg","Priest at the ceremony")),
- ("Guest &amp; Day-of Logistics","Invitations, seating, vendor arrival, parking and a clear run-of-show.",("studio/timeline.jpg","Run-of-show in hand")),
+ ("Priest / Officiant Coordination","Confirmed ritual order, timing, supplies and family participation with the officiant you choose.",("traditions/altar.jpg","Priest performing a ritual before a garlanded altar")),
+ ("Guest &amp; Day-of Logistics","Invitations, seating, vendor arrival, parking and a clear run-of-show.",("weddings/entrance-arch.jpg","Entrance arch on the guests’ path")),
 ]) + '''
 </div></section>
 ''' + plan_link("traditions", TR_PLAN, "Your Planning Timeline", "Your Ceremony Planning Timeline", "Whether your occasion is months away or approaching soon, we help set clear priorities for the time available.", "ivory") + '''
@@ -504,11 +519,11 @@ corporate = banner("Corporate event planners · Miami &amp; Florida","Corporate 
 <section><div class="wrap">
 <div class="head reveal"><p class="kicker">Occasions</p><h2 class="h-display">Corporate Events That Reflect Your Brand</h2><div class="rule"></div><p class="lede">Whether you are celebrating a team, welcoming clients or introducing something new, we turn your business objective into a well-orchestrated experience.</p></div>
 <div class="occasions stagger">
-<div tabindex="0"><div class="bg"><img src="img/studio/walkthrough.jpg" alt="" loading="lazy"></div><p class="kicker">Internal</p><h3>Offsites &amp; Retreats</h3><p>Purposeful environments for collaboration, connection and fresh thinking, supported by thoughtful schedules and guest logistics.</p></div>
+<div tabindex="0"><div class="bg"><img src="img/studio/design-board.jpg" alt="" loading="lazy"></div><p class="kicker">Internal</p><h3>Offsites &amp; Retreats</h3><p>Purposeful environments for collaboration, connection and fresh thinking, supported by thoughtful schedules and guest logistics.</p></div>
 <div tabindex="0"><div class="bg"><img src="img/corporate/launch.jpg" alt="" loading="lazy"></div><p class="kicker">External</p><h3>Product Launches</h3><p>Brand-led environments, staging, AV and show moments that make your launch feel memorable and professional.</p></div>
 <div tabindex="0"><div class="bg"><img src="img/corporate/gala.jpg" alt="" loading="lazy"></div><p class="kicker">Recognition</p><h3>Awards &amp; Galas</h3><p>Elegant production, smooth guest flow and well-timed programs that give recognition its moment.</p></div>
-<div tabindex="0"><div class="bg"><img src="img/corporate/dinner.jpg" alt="" loading="lazy"></div><p class="kicker">Seasonal</p><h3>Holiday Celebrations</h3><p>Team gatherings with personalized design, great hospitality and entertainment that reflects your culture.</p></div>
-<div tabindex="0"><div class="bg"><img src="img/corporate/rehearsal.jpg" alt="" loading="lazy"></div><p class="kicker">Relationships</p><h3>Client Dinners &amp; Hospitality</h3><p>Thoughtful dining, welcoming details and seamless execution that make important guests feel valued.</p></div>
+<div tabindex="0"><div class="bg"><img src="img/milestones/mirror-balls.jpg" alt="" loading="lazy"></div><p class="kicker">Seasonal</p><h3>Holiday Celebrations</h3><p>Team gatherings with personalized design, great hospitality and entertainment that reflects your culture.</p></div>
+<div tabindex="0"><div class="bg"><img src="img/corporate/dinner.jpg" alt="" loading="lazy"></div><p class="kicker">Relationships</p><h3>Client Dinners &amp; Hospitality</h3><p>Thoughtful dining, welcoming details and seamless execution that make important guests feel valued.</p></div>
 <div tabindex="0"><div class="bg"><img src="img/weddings/sangeet.jpg" alt="" loading="lazy"></div><p class="kicker">Culture</p><h3>Diwali, Eid &amp; Festive Gatherings</h3><p>Inclusive cultural occasions planned with respect for traditions and the people celebrating them.</p></div>
 </div></div></section>
 
@@ -519,7 +534,7 @@ corporate = banner("Corporate event planners · Miami &amp; Florida","Corporate 
  ("Secure the Venue","We compare spaces based on function, atmosphere, technical needs, accessibility and total event costs.",["Venue","Contract","Requirements"],("studio/walkthrough.jpg","Walking the venue")),
  ("Build the Production Team","AV, staging, catering, décor, branding, entertainment and registration partners are coordinated to support the experience.",["AV","Catering","Branding","Registration"],("corporate/launch.jpg","The launch floor")),
  ("Map the Event Flow","We develop schedules, technical cues, speaker requirements and guest movement to keep the program on track.",["Run-of-show","Rehearsal","Seating"],("corporate/rehearsal.jpg","Tech rehearsal")),
- ("Confirm Every Detail","We finalize headcounts, vendor arrival times, materials, technical checks and team responsibilities.",["Final count","Print","Vendor call sheet"],("studio/timeline.jpg","Call sheet in hand")),
+ ("Confirm Every Detail","We finalize headcounts, vendor arrival times, materials, technical checks and team responsibilities.",["Final count","Print","Vendor call sheet"],("corporate/dinner.jpg","Tables set and guests seated")),
  ("Deliver with Confidence","Our on-site team oversees suppliers, program transitions and guest experience so your team can focus on hosting.",["On-site production","Wrap-up","Debrief"],("corporate/gala.jpg","Gala, mid-applause")),
 ], "One coordinated team behind the scenes. A seamless experience in the room.")}
 </div></section>
@@ -604,26 +619,30 @@ blog_index = f'''<section><div class="wrap">
 CALS = {
  CAL_PAGE["weddings"]: dict(sid="weddings", parent="Blog", parent_href="blog/index.html", crumb="Wedding Planning Timeline", name="Indian &amp; South Asian Weddings", tile=W[0][0], data=WED_PLAN, cta=WED_CTA,
    h="Indian Wedding Planning Timeline: 14 Months, 9 Months or 6 Months", lede="Explore a planning approach for the time you have. The sequence stays thoughtful; the schedule adapts.",
-   trio=[("studio/walkthrough.jpg","Walking the venue"),("weddings/baraat.jpg","Baraat route agreed"),("studio/tasting.jpg","Tasting with the family")],
-   imgs=[("studio/listening.jpg","The first conversation"),("studio/walkthrough.jpg","Walking the venue"),("studio/tasting.jpg","Tasting with the family"),("studio/design-board.jpg","Design board"),("weddings/baraat.jpg","Baraat route agreed"),("studio/timeline.jpg","Timeline in hand"),("weddings/ceremony.jpg","The weekend")],
+   trio=[("weddings/rose-mandap.jpg","Rose-covered mandap, set for the ceremony"),("weddings/baraat.jpg","Groom and family in the baraat"),("studio/tasting.jpg","Tasting with the family")],
+   imgs=[("studio/listening.jpg","The first conversation"),("weddings/venue-hall.jpg","Ceremony hall with a flower-lined aisle"),("studio/tasting.jpg","Tasting with the family"),("studio/design-board.jpg","Design board"),("weddings/baraat.jpg","Groom and family in the baraat"),("studio/timeline.jpg","Timeline in hand"),("weddings/ceremony.jpg","Bride and groom with family under the mandap")],
+   order=[[0,1,2,3,4,5,6],[1,2,3,4,5,6],[1,2,3,4,5,6]],
    title="Indian Wedding Planning Timeline: 14, 9 or 6 Months | Anvaya",
    desc="Plan an Indian or South Asian wedding in South Florida at the right pace: what happens fourteen, nine or six months out, from venues and vendors to the wedding weekend."),
  CAL_PAGE["milestones"]: dict(sid="milestones", parent="Milestones", name="Milestone Celebrations", tile=M[0][0], data=MS_PLAN, cta=MS_CTA,
    h="A Thoughtful Plan for Your Timeline", lede="Explore how your celebration can come together based on the time available.",
-   trio=[("milestones/baby-shower.jpg","Baby shower brunch on the terrace"),("milestones/vow-renewal.jpg","Fifty years, garlands exchanged"),("milestones/first-birthday.jpg","First birthday with grandparents")],
-   imgs=[("studio/listening.jpg","Listening first"),("milestones/baby-shower.jpg","The room, held"),("milestones/first-birthday.jpg","Cake and florals"),("studio/design-board.jpg","Invitations and design"),("studio/timeline.jpg","Run-of-show"),("milestones/vow-renewal.jpg","The day")],
+   trio=[("milestones/baby-shower.jpg","Baby shower brunch on the terrace"),("milestones/vow-renewal.jpg","Floral arch with a Better Together sign"),("milestones/balloon-drapes.jpg","Balloon arch with colorful drapes")],
+   imgs=[("studio/listening.jpg","Listening first"),("milestones/party-tables.jpg","Colorful party tables ready for guests"),("milestones/first-birthday.jpg","Cake and florals"),("milestones/balloon-cart.jpg","Balloons and a decorative cart at a birthday party"),("gallery/2.jpg","Table set for the final guest count"),("milestones/vow-renewal.jpg","Floral arch with a Better Together sign")],
+   order=[[0,2,3,4,5],[0,2,3,4,5],[1,2,4,5]],
    title="Milestone Celebration Planning Calendar | Anvaya",
    desc="How a milestone celebration comes together in South Florida with three months, six weeks or three weeks to go, from the first conversation to the day."),
- CAL_PAGE["traditions"]: dict(sid="traditions", parent="Traditions", name="Traditional Ceremonies", tile=T[0][0], data=TR_PLAN, cta=TR_CTA,
+ CAL_PAGE["traditions"]: dict(sid="traditions", parent="Traditions", name="Traditional Ceremonies", tile="about/kitchen.jpg", data=TR_PLAN, cta=TR_CTA,
    h="A Simple Plan for Your Date", lede="Whether your occasion is months away or approaching soon, we help set clear priorities for the time available.",
-   trio=[("about/evening.jpg","An evening gathering at home"),("weddings/ceremony.jpg","A priest-led ritual by the sacred fire"),("about/kitchen.jpg","Marigold garlands strung at home")],
-   imgs=[("studio/listening.jpg","Listening to the family"),("about/evening.jpg","The home, prepared"),("studio/tasting.jpg","Tasting the menu"),("studio/design-board.jpg","Ceremony and d\u00e9cor details"),("studio/timeline.jpg","The run-of-show"),("milestones/vow-renewal.jpg","The day")],
+   trio=[("about/evening.jpg","A garden setting with a floral arch"),("traditions/dhoti-lounge.jpg","Ceremony stage with a green wall, garlands and a gold sofa"),("about/kitchen.jpg","Flower garlands hung for a traditional ceremony")],
+   imgs=[("studio/listening.jpg","Listening to the family"),("about/evening.jpg","The setting, prepared"),("studio/tasting.jpg","Tasting the menu"),("traditions/marigold-wide.jpg","Ceremony stage with marigold garlands"),("traditions/garden-entry.jpg","Garden path decorated for arriving guests"),("weddings/ceremony.jpg","A family celebrating together")],
+   order=[[0,1,2,3,4,5],[1,2,3,4,5],[0,3,4,5]],
    title="Traditional Ceremony Planning Calendar | Anvaya",
    desc="How a dhoti, half-saree, naming or housewarming ceremony comes together in South Florida with three months, six weeks or three weeks to go."),
  CAL_PAGE["corporate"]: dict(sid="corporate", parent="Corporate", name="Corporate Events", tile=C[0][0], data=CORP_PLAN, cta=CORP_CTA,
    h="The Right Timeline for Your Event", lede="Explore planning priorities for the timeframe you have, from early venue decisions to final production details.",
    trio=[("corporate/rehearsal.jpg","Tech rehearsal"),("corporate/gala.jpg","Awards gala, Miami ballroom"),("corporate/launch.jpg","Product launch, Wynwood")],
-   imgs=[("studio/listening.jpg","The brief"),("studio/walkthrough.jpg","Venue held"),("corporate/launch.jpg","Production floor"),("studio/design-board.jpg","Brand proofs"),("corporate/rehearsal.jpg","Rehearsal"),("corporate/gala.jpg","Event day")],
+   imgs=[("studio/listening.jpg","The brief"),("studio/walkthrough.jpg","Venue held"),("corporate/launch.jpg","Production floor"),("studio/design-board.jpg","Brand proofs"),("corporate/rehearsal.jpg","Rehearsal"),("corporate/gala.jpg","Event day"),("corporate/dinner.jpg","Tables set and guests seated")],
+   order=[[0,2,3,4,6,5],[1,2,3,4,5],[1,4,6,5]],
    title="Corporate Event Planning Calendar | Anvaya",
    desc="Production calendars for corporate events in South Florida: what happens twelve, eight or four weeks out, from the brief and venue to event day."),
 }
@@ -636,7 +655,7 @@ def cal_page(slug):
     c = CALS[slug]
     crumb = f'<a href="{c.get("parent_href", c["sid"] + ".html")}">{c["parent"]}</a> <span aria-hidden="true">/</span> {c.get("crumb", "Planning Calendar")}'
     others = "".join(f'<a class="t-{o["sid"]}" href="{s}.html"><div class="bg"><img src="{IMG}/{o["tile"]}" alt="" loading="lazy"></div><h3>{o["name"]}</h3><p>{paces_text(o["data"])}</p><p class="go">View the calendar {ARROW}</p></a>' for s,o in CALS.items() if s != slug)
-    return banner(crumb, c["h"], c["lede"], c["trio"]) + planner(c["data"], c["imgs"]) + f'''
+    return banner(crumb, c["h"], c["lede"], c["trio"]) + planner(c["data"], [[c["imgs"][j] for j in pace] for pace in c["order"]]) + f'''
 <section class="ivory"><div class="wrap">
 <div class="head reveal"><p class="kicker">Planning Something Else?</p><h2 class="h-display">More Planning Calendars</h2><div class="rule"></div></div>
 <div class="occasions plan-tiles stagger">{others}</div>
